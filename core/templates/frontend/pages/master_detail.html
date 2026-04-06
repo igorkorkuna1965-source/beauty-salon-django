@@ -1,0 +1,50 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}{{ master.name }} — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding:5rem 0 2rem; background:var(--bg-2);">
+  <div class="container">
+    <a href="{% url 'masters' %}" style="color:var(--gold); font-size:.8rem; letter-spacing:.1em; text-transform:uppercase;">&larr; Всі майстри</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:grid; grid-template-columns:300px 1fr; gap:4rem; align-items:start;">
+      <div>
+        {% if master.photo %}
+          <div style="border-radius:var(--radius); overflow:hidden; border:1px solid var(--border);">
+            <img src="{{ master.photo.url }}" alt="{{ master.name }}" style="width:100%; aspect-ratio:3/4; object-fit:cover;">
+          </div>
+        {% else %}
+          <div style="border-radius:var(--radius); border:1px solid var(--border); aspect-ratio:3/4; background:var(--bg-2); display:flex; align-items:center; justify-content:center; font-size:4rem; color:var(--gold);">✦</div>
+        {% endif %}
+        <div style="margin-top:1.5rem;">
+          <a href="{% url 'booking' %}?master={{ master.pk }}" class="btn btn-primary" style="width:100%; justify-content:center;">Записатись</a>
+        </div>
+      </div>
+      <div>
+        <h1 style="font-size:clamp(2rem,4vw,3rem);">{{ master.name }}</h1>
+        <p style="color:var(--gold); font-style:italic; font-size:1.1rem; margin-bottom:1.5rem;">{{ master.position }}</p>
+        <div class="gold-divider left"></div>
+        {% if master.bio %}<p>{{ master.bio }}</p>{% endif %}
+
+        {% if master_services %}
+          <h3 style="margin-top:2rem;">Послуги</h3>
+          <div style="margin-top:1rem; display:flex; flex-direction:column; gap:.6rem;">
+            {% for s in master_services %}
+              <a href="{% url 'booking' %}?service={{ s.pk }}&master={{ master.pk }}"
+                 style="display:flex; justify-content:space-between; align-items:center; padding:.7rem 1rem; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius); color:inherit; transition:border-color .2s;">
+                <span>{{ s.name }}</span>
+                <span style="color:var(--gold);">{{ s.price }} грн</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

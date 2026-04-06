@@ -1,0 +1,18 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Запис підтверджено — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="min-height:70vh; display:flex; align-items:center; justify-content:center;">
+  <div style="text-align:center; max-width:500px; padding:2rem;">
+    <div style="font-size:3.5rem; color:var(--gold); margin-bottom:1rem;">✦</div>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.8rem); margin-bottom:1rem;">Запис підтверджено!</h1>
+    <div class="gold-divider"></div>
+    <p>Дякуємо за ваш запис. Наш майстер зв'яжеться з вами найближчим часом для підтвердження.</p>
+    <div style="margin-top:2rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="{% url 'home' %}" class="btn btn-outline">На головну</a>
+      <a href="{% url 'booking' %}" class="btn btn-primary">Новий запис</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

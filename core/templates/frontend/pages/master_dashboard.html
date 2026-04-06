@@ -1,0 +1,144 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Кабінет майстра — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding:5rem 0 2rem; background:var(--bg-2);">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <span style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.5rem;">Особистий кабінет</span>
+        <h1 style="font-size:clamp(1.6rem,4vw,2.8rem);">{{ current_master.name }}</h1>
+        <p style="color:var(--muted); margin:0; font-style:italic;">{{ current_master.position }}</p>
+      </div>
+      <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Вийти</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- STATS -->
+    <div class="dash-stats">
+      <div class="stat-card">
+        <div class="stat-num">{{ stats.today }}</div>
+        <div class="stat-lbl">Сьогодні</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#60a5fa;">{{ stats.new }}</div>
+        <div class="stat-lbl">Нових</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#fbbf24;">{{ stats.confirmed }}</div>
+        <div class="stat-lbl">Підтверджено</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#34d399;">{{ stats.done }}</div>
+        <div class="stat-lbl">Виконано</div>
+      </div>
+    </div>
+
+    <!-- DATE PICKER -->
+    <div style="max-width:320px; margin-bottom:2rem;">
+      <form method="get">
+        <div class="form-group" style="margin:0;">
+          <label for="date">Перегляд на дату</label>
+          <div style="display:flex; gap:.6rem;">
+            <input type="date" id="date" name="date" value="{{ selected_date }}" style="flex:1; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; color-scheme:dark;">
+            <button type="submit" class="btn btn-primary btn-sm">Показати</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- BOOKINGS TABLE -->
+    {% if bookings %}
+      <div style="overflow-x:auto; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Клієнт</th>
+              <th>Телефон</th>
+              <th>Послуга</th>
+              <th>Час</th>
+              <th>Статус</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr id="row-{{ b.id }}">
+              <td style="color:var(--muted); font-size:.8rem;">{{ b.id }}</td>
+              <td>{{ b.name }}</td>
+              <td><a href="tel:{{ b.phone }}">{{ b.phone }}</a></td>
+              <td>{{ b.service.name }}</td>
+              <td>{{ b.time|date:"H:i" }}</td>
+              <td>
+                <span class="badge badge-{{ b.status }}" id="badge-{{ b.id }}">
+                  {{ b.get_status_display }}
+                </span>
+              </td>
+              <td>
+                {% if b.status == 'new' %}
+                  <button class="action-btn confirm" onclick="setStatus({{ b.id }}, 'confirmed')">Підтвердити</button>
+                  <button class="action-btn cancel"  onclick="setStatus({{ b.id }}, 'canceled')">Скасувати</button>
+                {% elif b.status == 'confirmed' %}
+                  <button class="action-btn done"    onclick="setStatus({{ b.id }}, 'done')">Виконано</button>
+                  <button class="action-btn cancel"  onclick="setStatus({{ b.id }}, 'canceled')">Скасувати</button>
+                {% else %}
+                  <span style="color:var(--muted); font-size:.8rem;">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif selected_date %}
+      <div style="padding:3rem; text-align:center; color:var(--muted); background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);">
+        На {{ selected_date }} немає записів
+      </div>
+    {% else %}
+      <div style="padding:3rem; text-align:center; color:var(--muted); background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);">
+        Оберіть дату для перегляду записів
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const csrfToken = '{{ csrf_token }}';
+
+function setStatus(id, status) {
+  const fd = new FormData();
+  fd.append('id', id);
+  fd.append('status', status);
+
+  fetch('/services/change-status/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': csrfToken },
+    body: fd
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        const labelMap = { new:'Новий', confirmed:'Підтверджено', done:'Виконано', canceled:'Скасовано' };
+        const classMap = { new:'badge-new', confirmed:'badge-confirmed', done:'badge-done', canceled:'badge-canceled' };
+
+        const badge = document.getElementById('badge-' + id);
+        badge.className = 'badge ' + classMap[status];
+        badge.textContent = labelMap[status];
+
+        const row = document.getElementById('row-' + id);
+        const actCell = row.cells[row.cells.length - 1];
+        if (status === 'done' || status === 'canceled') {
+          actCell.innerHTML = '<span style="color:var(--muted); font-size:.8rem;">—</span>';
+        }
+      }
+    });
+}
+</script>
+{% endblock %}

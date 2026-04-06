@@ -1,0 +1,157 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Записатись — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding:5rem 0 2rem; background:var(--bg-2);">
+  <div class="container">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Онлайн-запис</span>
+    <h1 style="font-size:clamp(2rem,5vw,3rem);">Записатись на перевтілення</h1>
+    <div class="gold-divider left"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="booking-wrap">
+      <div id="bookingAlert" style="display:none;"></div>
+
+      <form id="bookingForm" method="post" action="{% url 'booking' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="{{ form.service.id_for_label }}">Послуга</label>
+          {{ form.service }}
+          {% if form.service.errors %}
+            <p class="form-error">{{ form.service.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.master.id_for_label }}">Майстер</label>
+          {{ form.master }}
+          {% if form.master.errors %}
+            <p class="form-error">{{ form.master.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.date.id_for_label }}">Дата</label>
+            {{ form.date }}
+            {% if form.date.errors %}
+              <p class="form-error">{{ form.date.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.time.id_for_label }}">Час</label>
+            {{ form.time }}
+            {% if form.time.errors %}
+              <p class="form-error">{{ form.time.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Ваше ім'я</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <p class="form-error">{{ form.name.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Телефон</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+              <p class="form-error">{{ form.phone.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:.5rem;">
+          Підтвердити запис
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const csrfToken = '{{ csrf_token }}';
+
+// Dynamic masters load on service change
+document.getElementById('{{ form.service.id_for_label }}').addEventListener('change', function () {
+  const serviceId = this.value;
+  const masterSelect = document.getElementById('{{ form.master.id_for_label }}');
+  if (!serviceId) { masterSelect.innerHTML = '<option value="">— оберіть майстра —</option>'; return; }
+
+  fetch(`/services/ajax/load-masters/?service=${serviceId}`)
+    .then(r => r.json())
+    .then(masters => {
+      masterSelect.innerHTML = '<option value="">— оберіть майстра —</option>';
+      masters.forEach(m => {
+        masterSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+      });
+    });
+});
+
+// Block booked times
+function updateTimes() {
+  const masterId = document.getElementById('{{ form.master.id_for_label }}').value;
+  const date     = document.getElementById('{{ form.date.id_for_label }}').value;
+  const timeSelect = document.getElementById('{{ form.time.id_for_label }}');
+  if (!masterId || !date) return;
+
+  fetch(`/services/ajax/load-booked-times/?master=${masterId}&date=${date}`)
+    .then(r => r.json())
+    .then(booked => {
+      Array.from(timeSelect.options).forEach(opt => {
+        const t = opt.value;
+        if (t && booked.includes(t)) {
+          opt.disabled = true;
+          opt.text = opt.value + ' (зайнято)';
+          opt.style.color = '#ef4444';
+        } else {
+          opt.disabled = false;
+          opt.text = opt.value || '— оберіть час —';
+          opt.style.color = '';
+        }
+      });
+    });
+}
+document.getElementById('{{ form.master.id_for_label }}').addEventListener('change', updateTimes);
+document.getElementById('{{ form.date.id_for_label }}').addEventListener('change', updateTimes);
+
+// AJAX submit
+document.getElementById('bookingForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const alert = document.getElementById('bookingAlert');
+
+  fetch(form.action, { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: data })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        alert.className = 'alert alert-success';
+        alert.textContent = 'Запис успішно підтверджено! Очікуйте дзвінка.';
+        alert.style.display = 'block';
+        form.reset();
+      } else {
+        let msg = 'Помилка при записі. ';
+        if (res.errors) {
+          Object.values(res.errors).forEach(e => { msg += e.join(' ') + ' '; });
+        }
+        alert.className = 'alert alert-error';
+        alert.textContent = msg;
+        alert.style.display = 'block';
+      }
+      alert.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+</script>
+{% endblock %}

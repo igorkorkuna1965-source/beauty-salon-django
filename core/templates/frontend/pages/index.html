@@ -1,0 +1,134 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Luxe Charme — Салон краси{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content container">
+    <span class="hero-eyebrow">Салон краси · Стрий</span>
+    <h1 class="hero-title">Luxe Charme</h1>
+    <p class="hero-sub">Мистецтво бути собою</p>
+    <div class="hero-actions">
+      <a href="{% url 'booking' %}" class="btn btn-primary">Записатись онлайн</a>
+      <a href="{% url 'services' %}" class="btn btn-outline">Наші послуги</a>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Що ми пропонуємо</span>
+      <h2>Наші послуги</h2>
+      <div class="gold-divider"></div>
+    </div>
+
+    <div class="cards-grid">
+      {% for service in services %}
+      <a href="{% url 'service_detail' service.pk %}" class="card">
+        <div class="card-img">
+          {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.name }}">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1560869713-7d0a29430803?w=600&q=80" alt="{{ service.name }}">
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <h3>{{ service.name }}</h3>
+          <p class="card-price">від {{ service.price }} грн</p>
+        </div>
+      </a>
+      {% empty %}
+        <p style="color: var(--muted); grid-column: 1/-1; text-align:center;">Послуги скоро з'являться</p>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:2.5rem;">
+      <a href="{% url 'services' %}" class="btn btn-outline">Всі послуги</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section" style="background: var(--bg-2);">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Чому обирають нас</span>
+      <h2>Переваги Luxe Charme</h2>
+      <div class="gold-divider"></div>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap:2rem;">
+      {% for icon, title, text in why_us %}
+      <div style="text-align:center; padding:2rem 1rem;">
+        <div style="font-size:2rem; color:var(--gold); margin-bottom:1rem;">{{ icon }}</div>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- НАШ ПІДХІД -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Наша філософія</span>
+      <h2>Наш підхід</h2>
+      <div class="gold-divider"></div>
+      <p style="max-width:560px; margin:0 auto;">Ми віримо, що краса — це не маска, а відображення внутрішнього стану. Кожен запис у нас — це час для себе.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:1rem;">
+      <div style="position:relative; border:1px solid var(--border); border-radius:var(--radius); padding:2.5rem 2rem; overflow:hidden;">
+        <div style="position:absolute; top:0; left:0; width:3px; height:100%; background:var(--gold);"></div>
+        <div style="font-family:var(--serif); font-size:3rem; color:var(--gold); opacity:.2; position:absolute; top:1rem; right:1.5rem; line-height:1;">01</div>
+        <h3 style="margin-bottom:.8rem;">Індивідуальний підхід</h3>
+        <p>Кожен клієнт — унікальна особистість. Ми уважно слухаємо ваші побажання і підбираємо рішення персонально для вас.</p>
+      </div>
+      <div style="position:relative; border:1px solid var(--border); border-radius:var(--radius); padding:2.5rem 2rem; overflow:hidden; background:var(--bg-2);">
+        <div style="position:absolute; top:0; left:0; width:3px; height:100%; background:var(--gold);"></div>
+        <div style="font-family:var(--serif); font-size:3rem; color:var(--gold); opacity:.2; position:absolute; top:1rem; right:1.5rem; line-height:1;">02</div>
+        <h3 style="margin-bottom:.8rem;">Якість без компромісів</h3>
+        <p>Ми використовуємо лише сертифіковані матеріали та перевірені техніки. Результат, яким ви пишатиметесь.</p>
+      </div>
+      <div style="position:relative; border:1px solid var(--border); border-radius:var(--radius); padding:2.5rem 2rem; overflow:hidden;">
+        <div style="position:absolute; top:0; left:0; width:3px; height:100%; background:var(--gold);"></div>
+        <div style="font-family:var(--serif); font-size:3rem; color:var(--gold); opacity:.2; position:absolute; top:1rem; right:1.5rem; line-height:1;">03</div>
+        <h3 style="margin-bottom:.8rem;">Комфорт та атмосфера</h3>
+        <p>Затишний простір, приємна музика, чашка кави — все для того, щоб ви відчули себе бажаним гостем.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="text-align:center; background: linear-gradient(135deg,#0d0d0d,#1a1208,#0d0d0d);">
+  <div class="container">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Зробіть крок</span>
+    <h2 style="font-size:clamp(1.8rem,4vw,3rem);">Готові до перевтілення?</h2>
+    <div class="gold-divider"></div>
+    <p style="max-width:500px; margin:.5rem auto 2rem;">Запишіться онлайн прямо зараз і насолоджуйтесь преміальним доглядом</p>
+    <a href="{% url 'booking' %}" class="btn btn-primary">Записатись зараз</a>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate elements on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.style.opacity = '1'; });
+}, { threshold: 0.1 });
+document.querySelectorAll('.card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transition = 'opacity .6s ease, transform .3s';
+  observer.observe(el);
+});
+</script>
+{% endblock %}

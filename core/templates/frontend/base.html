@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Luxe Charme — Салон краси{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{% static 'frontend/css/style.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  {% block extra_head %}{% endblock %}
+  <script src="{% static 'frontend/js/main.js' %}" defer></script>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="{% url 'home' %}">LUXE CHARME</a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="{% url 'services' %}">Послуги</a>
+      <a href="{% url 'masters' %}">Майстри</a>
+      <a href="{% url 'schedule' %}">Розклад</a>
+      <a href="{% url 'about' %}">Про нас</a>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'master_dashboard' %}">Кабінет</a>
+        <a href="{% url 'logout' %}">Вихід</a>
+      {% endif %}
+      <a href="{% url 'booking' %}" class="nav-btn">Записатись</a>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── CONTENT ── -->
+<main style="padding-top: 62px;">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">LUXE CHARME</div>
+    <p class="footer-tagline">Мистецтво бути собою</p>
+    <div class="social-links">
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-facebook"></i></a>
+      <a href="#"><i class="fab fa-tiktok"></i></a>
+    </div>
+    <p class="footer-copy">&copy; {% now "Y" %} Luxe Charme. Всі права захищено.</p>
+    <div class="footer-staff">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'master_dashboard' %}">Кабінет майстра</a>
+        <a href="/admin/">Адміністрування</a>
+      {% else %}
+        <a href="{% url 'login' %}">Вхід для майстрів</a>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+<script>
+const hamburger = document.getElementById('hamburger');
+const navLinks  = document.getElementById('navLinks');
+hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').style.background =
+    window.scrollY > 40 ? 'rgba(17,17,17,.98)' : 'rgba(17,17,17,.92)';
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

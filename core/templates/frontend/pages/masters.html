@@ -1,0 +1,47 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Майстри — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding:5rem 0 2rem; background:var(--bg-2);">
+  <div class="container">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Команда</span>
+    <h1 style="font-size:clamp(2rem,5vw,3.5rem);">Наші майстри</h1>
+    <div class="gold-divider left"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cards-grid">
+      {% for master in masters %}
+      <a href="{% url 'master_detail' master.pk %}" class="card master-card">
+        <div style="padding:2rem 1rem 0;">
+          <div class="master-photo">
+            {% if master.photo %}
+              <img src="{{ master.photo.url }}" alt="{{ master.name }}" style="width:100%;height:100%;object-fit:cover;">
+            {% else %}
+              <div style="width:100%;height:100%;background:var(--bg-3);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--gold);">✦</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          <h3>{{ master.name }}</h3>
+          <p class="card-pos">{{ master.position }}</p>
+          {% if master.services.exists %}
+            <div style="margin-top:.8rem; display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center;">
+              {% for s in master.services.all|slice:":3" %}
+                <span style="font-size:.7rem; padding:.2rem .7rem; border:1px solid var(--border); border-radius:20px; color:var(--muted);">{{ s.name }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </a>
+      {% empty %}
+        <p style="color:var(--muted); grid-column:1/-1; text-align:center;">Майстрів не знайдено</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

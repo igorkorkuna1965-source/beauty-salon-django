@@ -1,0 +1,39 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Послуги — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding: 5rem 0 2rem; background: var(--bg-2);">
+  <div class="container">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Ми Вам пропонуємо</span>
+    <h1 style="font-size:clamp(2rem,5vw,3.5rem);">Наші послуги</h1>
+    <div class="gold-divider left"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cards-grid">
+      {% for service in services %}
+      <a href="{% url 'service_detail' service.pk %}" class="card">
+        <div class="card-img">
+          {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.name }}">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1560869713-7d0a29430803?w=600&q=80" alt="{{ service.name }}">
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <h3>{{ service.name }}</h3>
+          <p>{{ service.description|truncatewords:12 }}</p>
+          <p class="card-price">від {{ service.price }} грн</p>
+        </div>
+      </a>
+      {% empty %}
+        <p style="color:var(--muted); grid-column:1/-1; text-align:center;">Послуги не знайдено</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

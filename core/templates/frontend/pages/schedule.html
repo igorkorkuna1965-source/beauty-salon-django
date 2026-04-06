@@ -1,0 +1,103 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Розклад — Luxe Charme{% endblock %}
+
+{% block content %}
+<section style="padding:5rem 0 2rem; background:var(--bg-2);">
+  <div class="container">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Наявність</span>
+    <h1 style="font-size:clamp(2rem,5vw,3rem);">Розклад майстрів</h1>
+    <div class="gold-divider left"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="max-width:640px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2.5rem;">
+        <div class="form-group" style="margin:0;">
+          <label style="display:block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:.5rem;">Майстер</label>
+          <select id="masterSelect" style="width:100%; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; font-family:var(--sans);">
+            <option value="">— оберіть майстра —</option>
+            {% for m in masters %}
+              <option value="{{ m.id }}">{{ m.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label style="display:block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:.5rem;">Дата</label>
+          <input type="date" id="dateInput"
+            style="width:100%; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; color-scheme:dark;">
+        </div>
+      </div>
+
+      <div id="scheduleResult" style="display:none;">
+        <h3 id="scheduleTitle" style="margin-bottom:.5rem;"></h3>
+        <div class="gold-divider left"></div>
+        <div class="time-grid" id="timeGrid"></div>
+        <div style="margin-top:1.5rem; display:flex; gap:1rem; font-size:.82rem;">
+          <span style="display:flex; align-items:center; gap:.5rem;">
+            <span style="width:12px;height:12px;border-radius:3px;background:rgba(16,185,129,.3);display:inline-block;"></span> Вільно
+          </span>
+          <span style="display:flex; align-items:center; gap:.5rem;">
+            <span style="width:12px;height:12px;border-radius:3px;background:rgba(239,68,68,.2);display:inline-block;"></span> Зайнято
+          </span>
+        </div>
+      </div>
+
+      <div id="noSelection" style="padding:3rem; text-align:center; color:var(--muted);">
+        Оберіть майстра та дату для перегляду розкладу
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const TIMES = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+
+function loadSchedule() {
+  const master = document.getElementById('masterSelect');
+  const date   = document.getElementById('dateInput').value;
+  if (!master.value || !date) return;
+
+  fetch(`/services/ajax/load-booked-times/?master=${master.value}&date=${date}`)
+    .then(r => r.json())
+    .then(booked => {
+      const grid  = document.getElementById('timeGrid');
+      const title = document.getElementById('scheduleTitle');
+      const masterId = master.value;
+
+      title.textContent = master.options[master.selectedIndex].text + ' · ' + date;
+      grid.innerHTML = '';
+
+      TIMES.forEach(t => {
+        const isFree = !booked.includes(t);
+        const btn = document.createElement('button');
+        btn.className = 'time-slot ' + (isFree ? 'free' : 'booked');
+        btn.textContent = t;
+        btn.disabled = !isFree;
+
+        if (isFree) {
+          btn.addEventListener('click', () => {
+            const serviceId = '';
+            window.location.href = `/services/booking/?master=${masterId}&date=${date}&time=${t}`;
+          });
+        }
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('scheduleResult').style.display = 'block';
+      document.getElementById('noSelection').style.display   = 'none';
+    });
+}
+
+document.getElementById('masterSelect').addEventListener('change', loadSchedule);
+document.getElementById('dateInput').addEventListener('change', loadSchedule);
+
+// set today as default
+document.getElementById('dateInput').valueAsDate = new Date();
+</script>
+{% endblock %}
