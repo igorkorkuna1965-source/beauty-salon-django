@@ -1,24 +1,24 @@
 {% extends 'frontend/base.html' %}
 {% load static %}
-
 {% block title %}Luxe Charme — Салон краси{% endblock %}
-
 {% block content %}
-
 <!-- HERO -->
 <section id="hero">
-  <div class="hero-bg"></div>
+  <div class="hero-bg"
+    {% if site_settings.hero_bg %}
+      style="background-image: url('{{ site_settings.hero_bg.url }}'); background-size: cover; background-position: center;"
+    {% endif %}
+  ></div>
   <div class="hero-content container">
-    <span class="hero-eyebrow">Салон краси · Стрий</span>
+    <span class="hero-eyebrow">Салон краси</span>
     <h1 class="hero-title">Luxe Charme</h1>
     <p class="hero-sub">Мистецтво бути собою</p>
     <div class="hero-actions">
-      <a href="{% url 'booking' %}" class="btn btn-primary">Записатись онлайн</a>
+      <a href="{% url 'masters' %}" class="btn btn-primary">Записатись онлайн</a>
       <a href="{% url 'services' %}" class="btn btn-outline">Наші послуги</a>
     </div>
   </div>
 </section>
-
 <!-- SERVICES -->
 <section class="section">
   <div class="container">
@@ -27,7 +27,6 @@
       <h2>Наші послуги</h2>
       <div class="gold-divider"></div>
     </div>
-
     <div class="cards-grid">
       {% for service in services %}
       <a href="{% url 'service_detail' service.pk %}" class="card">
@@ -47,16 +46,23 @@
         <p style="color: var(--muted); grid-column: 1/-1; text-align:center;">Послуги скоро з'являться</p>
       {% endfor %}
     </div>
-
     <div style="text-align:center; margin-top:2.5rem;">
       <a href="{% url 'services' %}" class="btn btn-outline">Всі послуги</a>
     </div>
   </div>
 </section>
-
 <!-- WHY US -->
-<section class="section" style="background: var(--bg-2);">
-  <div class="container">
+<section class="section"
+  {% if site_settings.why_us_bg %}
+    style="background-image: url('{{ site_settings.why_us_bg.url }}'); background-size: cover; background-position: center; position: relative;"
+  {% else %}
+    style="background: var(--bg-2);"
+  {% endif %}
+>
+  {% if site_settings.why_us_bg %}
+    <div style="position:absolute; inset:0; background:rgba(10,10,10,.82); z-index:0;"></div>
+  {% endif %}
+  <div class="container" style="position:relative; z-index:1;">
     <div class="section-header">
       <span class="eyebrow">Чому обирають нас</span>
       <h2>Переваги Luxe Charme</h2>
@@ -73,10 +79,18 @@
     </div>
   </div>
 </section>
-
 <!-- НАШ ПІДХІД -->
-<section class="section">
-  <div class="container">
+<section class="section"
+  {% if site_settings.approach_bg %}
+    style="background-image: url('{{ site_settings.approach_bg.url }}'); background-size: cover; background-position: center; position: relative;"
+  {% else %}
+    style=""
+  {% endif %}
+>
+  {% if site_settings.approach_bg %}
+    <div style="position:absolute; inset:0; background:rgba(10,10,10,.85); z-index:0;"></div>
+  {% endif %}
+  <div class="container" style="position:relative; z-index:1;">
     <div class="section-header">
       <span class="eyebrow">Наша філософія</span>
       <h2>Наш підхід</h2>
@@ -105,7 +119,6 @@
     </div>
   </div>
 </section>
-
 <!-- CTA -->
 <section class="section" style="text-align:center; background: linear-gradient(135deg,#0d0d0d,#1a1208,#0d0d0d);">
   <div class="container">
@@ -113,15 +126,12 @@
     <h2 style="font-size:clamp(1.8rem,4vw,3rem);">Готові до перевтілення?</h2>
     <div class="gold-divider"></div>
     <p style="max-width:500px; margin:.5rem auto 2rem;">Запишіться онлайн прямо зараз і насолоджуйтесь преміальним доглядом</p>
-    <a href="{% url 'booking' %}" class="btn btn-primary">Записатись зараз</a>
+    <a href="{% url 'masters' %}" class="btn btn-primary">Записатись зараз</a>
   </div>
 </section>
-
 {% endblock %}
-
 {% block extra_js %}
 <script>
-// Animate elements on scroll
 const observer = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) e.target.style.opacity = '1'; });
 }, { threshold: 0.1 });

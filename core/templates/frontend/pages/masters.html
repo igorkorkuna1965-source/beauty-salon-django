@@ -1,17 +1,50 @@
 {% extends 'frontend/base.html' %}
 {% load static %}
-
 {% block title %}Майстри — Luxe Charme{% endblock %}
-
+{% block extra_head %}
+<style>
+  .master-card {
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+  }
+  .master-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+    border-color: var(--gold);
+  }
+  .master-card .master-photo {
+    overflow: hidden;
+    border-radius: 50%;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto;
+    border: 2px solid transparent;
+    transition: border-color .3s ease;
+  }
+  .master-card:hover .master-photo {
+    border-color: var(--gold);
+  }
+  .master-card .master-photo img {
+    transition: transform .4s ease;
+  }
+  .master-card:hover .master-photo img {
+    transform: scale(1.08);
+  }
+  .master-card .card-body h3 {
+    transition: color .3s ease;
+  }
+  .master-card:hover .card-body h3 {
+    color: var(--gold);
+  }
+</style>
+{% endblock %}
 {% block content %}
 <section style="padding:5rem 0 2rem; background:var(--bg-2);">
   <div class="container">
-    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Команда</span>
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Команда фахівців</span>
     <h1 style="font-size:clamp(2rem,5vw,3.5rem);">Наші майстри</h1>
     <div class="gold-divider left"></div>
   </div>
 </section>
-
 <section class="section">
   <div class="container">
     <div class="cards-grid">

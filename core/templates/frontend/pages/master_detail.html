@@ -1,22 +1,83 @@
 {% extends 'frontend/base.html' %}
 {% load static %}
-
 {% block title %}{{ master.name }} — Luxe Charme{% endblock %}
-
+{% block extra_head %}
+<style>
+  .master-detail-photo-wrap {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+  .master-detail-photo-wrap:hover {
+    border-color: var(--gold);
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+  .master-detail-photo-wrap img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    transition: transform .5s ease;
+  }
+  .master-detail-photo-wrap:hover img {
+    transform: scale(1.05);
+  }
+  .master-detail-photo-wrap .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.6) 100%);
+    opacity: 0;
+    transition: opacity .4s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+  }
+  .master-detail-photo-wrap:hover .photo-overlay {
+    opacity: 1;
+  }
+  .master-detail-photo-wrap .photo-overlay span {
+    color: var(--gold);
+    font-size: .8rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+  .service-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .7rem 1rem;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: inherit;
+    transition: border-color .25s ease, background .25s ease;
+    text-decoration: none;
+  }
+  .service-link:hover {
+    border-color: var(--gold);
+    background: rgba(212,175,55,.06);
+  }
+</style>
+{% endblock %}
 {% block content %}
 <section style="padding:5rem 0 2rem; background:var(--bg-2);">
   <div class="container">
     <a href="{% url 'masters' %}" style="color:var(--gold); font-size:.8rem; letter-spacing:.1em; text-transform:uppercase;">&larr; Всі майстри</a>
   </div>
 </section>
-
 <section class="section">
   <div class="container">
     <div style="display:grid; grid-template-columns:300px 1fr; gap:4rem; align-items:start;">
       <div>
         {% if master.photo %}
-          <div style="border-radius:var(--radius); overflow:hidden; border:1px solid var(--border);">
-            <img src="{{ master.photo.url }}" alt="{{ master.name }}" style="width:100%; aspect-ratio:3/4; object-fit:cover;">
+          <div class="master-detail-photo-wrap">
+            <img src="{{ master.photo.url }}" alt="{{ master.name }}">
+            <div class="photo-overlay">
+              <span>Записатись до {{ master.name }}</span>
+            </div>
           </div>
         {% else %}
           <div style="border-radius:var(--radius); border:1px solid var(--border); aspect-ratio:3/4; background:var(--bg-2); display:flex; align-items:center; justify-content:center; font-size:4rem; color:var(--gold);">✦</div>
@@ -30,13 +91,11 @@
         <p style="color:var(--gold); font-style:italic; font-size:1.1rem; margin-bottom:1.5rem;">{{ master.position }}</p>
         <div class="gold-divider left"></div>
         {% if master.bio %}<p>{{ master.bio }}</p>{% endif %}
-
         {% if master_services %}
           <h3 style="margin-top:2rem;">Послуги</h3>
           <div style="margin-top:1rem; display:flex; flex-direction:column; gap:.6rem;">
             {% for s in master_services %}
-              <a href="{% url 'booking' %}?service={{ s.pk }}&master={{ master.pk }}"
-                 style="display:flex; justify-content:space-between; align-items:center; padding:.7rem 1rem; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius); color:inherit; transition:border-color .2s;">
+              <a href="{% url 'booking' %}?service={{ s.pk }}&master={{ master.pk }}" class="service-link">
                 <span>{{ s.name }}</span>
                 <span style="color:var(--gold);">{{ s.price }} грн</span>
               </a>

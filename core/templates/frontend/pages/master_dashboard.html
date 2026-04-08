@@ -1,7 +1,5 @@
 {% extends 'frontend/base.html' %}
-
 {% block title %}Кабінет майстра — Luxe Charme{% endblock %}
-
 {% block content %}
 <section style="padding:5rem 0 2rem; background:var(--bg-2);">
   <div class="container">
@@ -15,7 +13,6 @@
     </div>
   </div>
 </section>
-
 <section class="section">
   <div class="container">
     <!-- STATS -->
@@ -37,20 +34,19 @@
         <div class="stat-lbl">Виконано</div>
       </div>
     </div>
-
     <!-- DATE PICKER -->
     <div style="max-width:320px; margin-bottom:2rem;">
       <form method="get">
         <div class="form-group" style="margin:0;">
           <label for="date">Перегляд на дату</label>
           <div style="display:flex; gap:.6rem;">
-            <input type="date" id="date" name="date" value="{{ selected_date }}" style="flex:1; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; color-scheme:dark;">
+            <input type="date" id="date" name="date" value="{{ selected_date }}"
+              style="flex:1; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; color-scheme:dark;">
             <button type="submit" class="btn btn-primary btn-sm">Показати</button>
           </div>
         </div>
       </form>
     </div>
-
     <!-- BOOKINGS TABLE -->
     {% if bookings %}
       <div style="overflow-x:auto; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius);">
@@ -79,13 +75,13 @@
                   {{ b.get_status_display }}
                 </span>
               </td>
-              <td>
+              <td id="act-{{ b.id }}">
                 {% if b.status == 'new' %}
                   <button class="action-btn confirm" onclick="setStatus({{ b.id }}, 'confirmed')">Підтвердити</button>
                   <button class="action-btn cancel"  onclick="setStatus({{ b.id }}, 'canceled')">Скасувати</button>
                 {% elif b.status == 'confirmed' %}
-                  <button class="action-btn done"    onclick="setStatus({{ b.id }}, 'done')">Виконано</button>
-                  <button class="action-btn cancel"  onclick="setStatus({{ b.id }}, 'canceled')">Скасувати</button>
+                  <button class="action-btn done"   onclick="setStatus({{ b.id }}, 'done')">Виконано</button>
+                  <button class="action-btn cancel" onclick="setStatus({{ b.id }}, 'canceled')">Скасувати</button>
                 {% else %}
                   <span style="color:var(--muted); font-size:.8rem;">—</span>
                 {% endif %}
@@ -107,16 +103,13 @@
   </div>
 </section>
 {% endblock %}
-
 {% block extra_js %}
 <script>
 const csrfToken = '{{ csrf_token }}';
-
 function setStatus(id, status) {
   const fd = new FormData();
   fd.append('id', id);
   fd.append('status', status);
-
   fetch('/services/change-status/', {
     method: 'POST',
     headers: { 'X-CSRFToken': csrfToken },
@@ -127,14 +120,18 @@ function setStatus(id, status) {
       if (res.success) {
         const labelMap = { new:'Новий', confirmed:'Підтверджено', done:'Виконано', canceled:'Скасовано' };
         const classMap = { new:'badge-new', confirmed:'badge-confirmed', done:'badge-done', canceled:'badge-canceled' };
-
+        // Оновлюємо бейдж
         const badge = document.getElementById('badge-' + id);
         badge.className = 'badge ' + classMap[status];
         badge.textContent = labelMap[status];
-
-        const row = document.getElementById('row-' + id);
-        const actCell = row.cells[row.cells.length - 1];
-        if (status === 'done' || status === 'canceled') {
+        // Оновлюємо кнопки дій без перезавантаження
+        const actCell = document.getElementById('act-' + id);
+        if (status === 'confirmed') {
+          actCell.innerHTML = `
+            <button class="action-btn done"   onclick="setStatus(${id}, 'done')">Виконано</button>
+            <button class="action-btn cancel" onclick="setStatus(${id}, 'canceled')">Скасувати</button>
+          `;
+        } else if (status === 'done' || status === 'canceled') {
           actCell.innerHTML = '<span style="color:var(--muted); font-size:.8rem;">—</span>';
         }
       }

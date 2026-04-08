@@ -1,17 +1,23 @@
 {% extends 'frontend/base.html' %}
 {% load static %}
-
 {% block title %}Розклад — Luxe Charme{% endblock %}
-
 {% block content %}
-<section style="padding:5rem 0 2rem; background:var(--bg-2);">
-  <div class="container">
-    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Наявність</span>
+<section
+  {% if site_settings.schedule_bg %}
+    style="padding:5rem 0 2rem; background-image: url('{{ site_settings.schedule_bg.url }}'); background-size: cover; background-position: center; position: relative;"
+  {% else %}
+    style="padding:5rem 0 2rem; background:var(--bg-2);"
+  {% endif %}
+>
+  {% if site_settings.schedule_bg %}
+    <div style="position:absolute; inset:0; background:rgba(10,10,10,.80); z-index:0;"></div>
+  {% endif %}
+  <div class="container" style="position:relative; z-index:1;">
+    <span class="eyebrow" style="font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:.8rem;">Наявність вільних годин</span>
     <h1 style="font-size:clamp(2rem,5vw,3rem);">Розклад майстрів</h1>
     <div class="gold-divider left"></div>
   </div>
 </section>
-
 <section class="section">
   <div class="container">
     <div style="max-width:640px;">
@@ -31,7 +37,6 @@
             style="width:100%; background:var(--bg-2); color:var(--cream); border:1px solid var(--border); border-radius:4px; padding:.7rem 1rem; font-size:.9rem; color-scheme:dark;">
         </div>
       </div>
-
       <div id="scheduleResult" style="display:none;">
         <h3 id="scheduleTitle" style="margin-bottom:.5rem;"></h3>
         <div class="gold-divider left"></div>
@@ -45,7 +50,6 @@
           </span>
         </div>
       </div>
-
       <div id="noSelection" style="padding:3rem; text-align:center; color:var(--muted);">
         Оберіть майстра та дату для перегляду розкладу
       </div>
@@ -53,51 +57,40 @@
   </div>
 </section>
 {% endblock %}
-
 {% block extra_js %}
 <script>
 const TIMES = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-
 function loadSchedule() {
   const master = document.getElementById('masterSelect');
   const date   = document.getElementById('dateInput').value;
   if (!master.value || !date) return;
-
   fetch(`/services/ajax/load-booked-times/?master=${master.value}&date=${date}`)
     .then(r => r.json())
     .then(booked => {
-      const grid  = document.getElementById('timeGrid');
-      const title = document.getElementById('scheduleTitle');
+      const grid     = document.getElementById('timeGrid');
+      const title    = document.getElementById('scheduleTitle');
       const masterId = master.value;
-
       title.textContent = master.options[master.selectedIndex].text + ' · ' + date;
       grid.innerHTML = '';
-
       TIMES.forEach(t => {
         const isFree = !booked.includes(t);
         const btn = document.createElement('button');
         btn.className = 'time-slot ' + (isFree ? 'free' : 'booked');
         btn.textContent = t;
         btn.disabled = !isFree;
-
         if (isFree) {
           btn.addEventListener('click', () => {
-            const serviceId = '';
             window.location.href = `/services/booking/?master=${masterId}&date=${date}&time=${t}`;
           });
         }
         grid.appendChild(btn);
       });
-
       document.getElementById('scheduleResult').style.display = 'block';
       document.getElementById('noSelection').style.display   = 'none';
     });
 }
-
 document.getElementById('masterSelect').addEventListener('change', loadSchedule);
 document.getElementById('dateInput').addEventListener('change', loadSchedule);
-
-// set today as default
 document.getElementById('dateInput').valueAsDate = new Date();
 </script>
 {% endblock %}
